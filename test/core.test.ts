@@ -287,6 +287,18 @@ describe('normalizeUrl', () => {
   it('root slash normalization', () => {
     expect(normalizeUrl('https://a.com/')).toBe('https://a.com');
   });
+  it('preserves trailing slashes on non-root paths', () => {
+    expect(normalizeUrl('https://a.com/post/')).toBe('https://a.com/post/');
+    expect(normalizeUrl('https://a.com/post/?id=3')).toBe('https://a.com/post/?id=3');
+  });
+  it('does not turn opaque root URLs into null', () => {
+    expect(normalizeUrl('file:///')).toBe('file:///');
+    expect(normalizeUrl('chrome://settings/')).toBe('chrome://settings/');
+  });
+  it('preserves credentials when collapsing a root slash', () => {
+    expect(normalizeUrl('https://user:pass@a.com/')).toBe('https://user:pass@a.com');
+    expect(normalizeUrl('https://a.com/?id=3')).toBe('https://a.com?id=3');
+  });
 });
 
 describe('normalizePageUrl', () => {
