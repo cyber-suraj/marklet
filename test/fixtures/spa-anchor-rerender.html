@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Marklet SPA rerender fixture</title>
+<body>
+<main id="content"></main>
+<script>
+  const prefix = 'A shared introduction to an item: ';
+  const quote = 'The selected sentence.';
+  const suffix = ' The original article continues here, with its own context.';
+  const other = ' A completely different article follows the quote.';
+  const content = document.querySelector('#content');
+  function paragraph(id, after) {
+    const p = document.createElement('p');
+    p.id = id;
+    p.textContent = prefix + quote + after;
+    return p;
+  }
+  content.replaceChildren(paragraph('original', suffix));
+  setTimeout(() => {
+    content.replaceChildren(paragraph('duplicate', other), paragraph('original', suffix));
+    content.dataset.rendered = 'true';
+  }, 2000);
+</script>
+</body>
+</html>

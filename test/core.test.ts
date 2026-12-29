@@ -545,6 +545,36 @@ describe('anchor resolution', () => {
     expect(found?.offset).toBe(offset);
   });
 
+  it('prefers both surrounding contexts over a stale offset with the same prefix', () => {
+    const prefix = 'A shared introduction to an item: ';
+    const exact = 'The selected sentence.';
+    const suffix = ' The original article continues here, with its own context.';
+    const text = prefix + exact + ' A completely different article follows the quote.' + prefix + exact + suffix;
+    const found = resolveAnchor(
+      { exact, prefix: prefix.slice(-32), suffix: suffix.slice(0, 32), textOffset: prefix.length },
+      map(text),
+    );
+    expect(found?.offset).toBe(text.lastIndexOf(exact));
+  });
+
+  it('prefers both surrounding contexts over a stale offset with the same suffix', () => {
+    const text = 'A:apple end B:apple end';
+    const found = resolveAnchor(
+      { exact: 'apple', prefix: 'B:', suffix: ' end', textOffset: 2 },
+      map(text),
+    );
+    expect(found?.offset).toBe(text.lastIndexOf('apple'));
+  });
+
+  it('keeps a matching stored offset when only one side of context exists', () => {
+    const text = 'apple end apple end';
+    const found = resolveAnchor(
+      { exact: 'apple', prefix: '', suffix: ' end', textOffset: 0 },
+      map(text),
+    );
+    expect(found?.offset).toBe(0);
+  });
+
   it('keeps the stored offset when the context agrees', () => {
     const text = 'B:apple end';
     const found = resolveAnchor(

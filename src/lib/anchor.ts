@@ -112,7 +112,10 @@ export function resolveAnchor(anchor: TextAnchor, map: TextNodeMap): ResolvedAnc
   let best: { offset: number; score: number } | null = null;
   if (map.text.slice(anchor.textOffset, anchor.textOffset + exact.length) === exact) {
     const fastScore = contextScore(map, anchor.textOffset, anchor);
-    if (fastScore >= 4) return makeParts(map, anchor.textOffset, exact.length);
+    // One matching side is not decisive when both sides were captured. Only
+    // skip the search if no other occurrence could have a better score.
+    const maxScore = (anchor.prefix ? 4 : 0) + (anchor.suffix ? 4 : 0);
+    if (fastScore === maxScore) return makeParts(map, anchor.textOffset, exact.length);
     best = { offset: anchor.textOffset, score: fastScore };
   }
   // search all occurrences, pick best context score, tie-break by distance to stored offset
